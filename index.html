@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design Compass v8.9.8 | Visual DNA Archive</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --main: #ff00ff;
+            --bg: #ffffff;
+            --card: #ffffff;
+            --text: #111;
+            --gray-light: #f4f4f4;
+            --accent-soft: #fffaff;
+            --border: #eeeeee;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Pretendard', -apple-system, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 750px;
+            padding: 40px 20px;
+        }
+
+        .container {
+            background: var(--card);
+            border-radius: 40px;
+            padding: 60px;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 80px rgba(0, 0, 0, 0.03);
+            text-align: center;
+        }
+
+        #intro,
+        #quiz,
+        #result {
+            display: none;
+            animation: fadeIn 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        #intro {
+            display: block;
+        }
+
+        .logo {
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 5px;
+            color: var(--main);
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+
+        .title {
+            font-size: 42px;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 25px;
+            letter-spacing: -2px;
+            word-break: keep-all;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 3px;
+            background: #eee;
+            margin-bottom: 50px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--main);
+            width: 0%;
+            transition: 0.5s ease;
+        }
+
+        .ans-btn {
+            display: block;
+            width: 100%;
+            padding: 18px 22px;
+            margin-bottom: 10px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 18px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: left;
+        }
+
+        .ans-btn:hover {
+            border-color: var(--main);
+            color: var(--main);
+            background: var(--accent-soft);
+            transform: translateX(8px);
+        }
+
+        .start-btn {
+            padding: 22px 60px;
+            background: var(--main);
+            color: #fff;
+            border: none;
+            border-radius: 40px;
+            font-size: 18px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 15px 30px rgba(255, 0, 255, 0.2);
+            transition: 0.3s;
+        }
+
+        #capture-area {
+            background: #fff;
+            padding: 40px;
+            border-radius: 30px;
+            border: 1px solid #eee;
+            text-align: left;
+            margin-bottom: 30px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .style-card {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .style-card:hover {
+            border-color: var(--main);
+            background: var(--accent-soft);
+        }
+
+        .style-link {
+            text-decoration: none;
+            color: var(--main);
+            display: block;
+        }
+
+        .style-card h3 {
+            margin: 0 0 4px 0;
+            font-size: 17px;
+            font-weight: 900;
+        }
+
+        .link-hint {
+            font-size: 9px;
+            font-weight: 700;
+            color: #aaa;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .tag-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin: 10px 0;
+        }
+
+        .tag {
+            font-size: 10px;
+            background: #f5f5f5;
+            color: #777;
+            padding: 4px 9px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: 700;
+            border: 1px solid transparent;
+            transition: 0.2s;
+            z-index: 2;
+        }
+
+        .tag:hover {
+            border-color: var(--main);
+            color: var(--main);
+            background: #fff;
+        }
+
+        .persona-label {
+            display: inline-block;
+            padding: 5px 12px;
+            border: 1px solid var(--main);
+            color: var(--main);
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .chart-section {
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 25px;
+            margin: 20px 0;
+            border: 1px solid #f0f0f0;
+        }
+
+        #more-info {
+            display: none;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px dashed #ddd;
+            text-align: left;
+        }
+
+        .info-title {
+            font-size: 18px;
+            font-weight: 900;
+            margin-bottom: 15px;
+            color: #111;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-box {
+            background: #fcfcfc;
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            border: 1px solid #f0f0f0;
+        }
+
+        .opp-box {
+            background: #fff5f5;
+            border-color: #ffe0e0;
+        }
+
+        .commentary {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.7;
+            margin-top: 10px;
+            word-break: keep-all;
+        }
+
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .color-swatch {
+            height: 60px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .color-hex {
+            font-size: 9px;
+            font-weight: 700;
+            text-align: center;
+            margin-top: 5px;
+            color: #888;
+        }
+
+        .action-btn {
+            background: #111;
+            color: #fff;
+            padding: 18px 30px;
+            border: none;
+            border-radius: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .expand-btn {
+            background: #fff;
+            color: var(--main);
+            border: 2px solid var(--main);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="wrapper">
+        <div class="container">
+            <div id="intro">
+                <div class="logo">The Visual Origin</div>
+                <h1 class="title">모든 영감의 시작점<br>당신의 디자인 좌표</h1>
+                <button class="start-btn" onclick="startQuiz()">분석 시작하기</button>
+            </div>
+
+            <div id="quiz">
+                <div class="progress-container">
+                    <div class="progress-bar" id="bar"></div>
+                </div>
+                <h2 id="q-text"
+                    style="font-size: 26px; font-weight: 900; margin-bottom: 35px; letter-spacing: -1px; word-break: keep-all;">
+                </h2>
+                <div id="ans-list"></div>
+            </div>
+
+            <div id="result">
+                <div id="capture-area">
+                    <div class="logo" style="margin-bottom:15px;">Visual DNA Archive</div>
+                    <div class="persona-label" id="persona-name">creative strategist</div>
+                    <h2 id="result-title" style="font-size: 32px; font-weight: 900; margin: 0 0 10px 0; color:#111;">
+                    </h2>
+                    <p id="result-desc" style="color:#666; font-size: 13px; line-height: 1.6; margin: 0 0 20px 0;"></p>
+
+                    <div class="chart-section"><canvas id="radarChart"></canvas></div>
+
+                    <div
+                        style="margin-top: 30px; display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #111; padding-bottom: 10px;">
+                        <span style="font-size: 11px; font-weight: 900; color: #111; letter-spacing: 1px;">EXPERT
+                            ARCHIVE GRID</span>
+                        <span style="font-size: 10px; font-weight: 700; color: var(--main);">💡 클릭 시 관련 레퍼런스로
+                            이동합니다.</span>
+                    </div>
+
+                    <div id="result-grid" class="result-grid"></div>
+
+                    <div id="more-info">
+                        <div class="info-box opp-box">
+                            <div class="info-title">⚡️ 상극 스타일 제안: <span id="opp-name"
+                                    style="color:var(--main); margin-left:5px;"></span></div>
+                            <p id="opp-comment" class="commentary"></p>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-title">🎨 추천 컬러 팔레트</div>
+                            <div id="palette-container" class="palette-grid"></div>
+                            <p id="palette-comment" class="commentary"
+                                style="font-style: italic; border-left: 3px solid var(--main); padding-left: 12px;"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="btn-group"
+                    style="display:flex; flex-wrap: wrap; gap:10px; justify-content:center; margin-top:20px;">
+                    <button id="expand-btn" class="action-btn expand-btn" onclick="showMoreInfo()">지식 더 넓혀볼까?
+                        🔍</button>
+                    <button class="action-btn" onclick="downloadCard()">PNG 저장</button>
+                    <button class="ans-btn" onclick="location.reload()"
+                        style="margin:0; width:auto; padding: 18px 30px;">다시하기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 20개 사조 데이터 (유지)
+        const styles = {
+            bauhaus: { name: "Bauhaus", tags: ["Joost Schmidt", "Grid", "Geometric"], query: "bauhaus", palette: ["#E63946", "#F1FAEE", "#A8DADC", "#457B9D", "#1D3557"], opposite: "baroque", palComment: "삼원색과 무채색의 대비를 통해 기하학적 질서와 기능적 명확성을 강조합니다.", oppReason: "장식적 화려함을 배제한 바우하우스와 달리, 바로크는 감정을 고조시킵니다." },
+            dada: { name: "Dadaism", tags: ["Photomontage", "Anti-Design", "Höch"], query: "dadaism", palette: ["#000000", "#FFFFFF", "#FF3E00", "#FFD700", "#555555"], opposite: "swiss", palComment: "파격적인 원색 배치를 통해 기존 질서를 거부하는 저항적 에너지를 표현합니다.", oppReason: "완벽한 정렬을 중시하는 스위스 스타일은 다다의 무작위성과 정반대입니다." },
+            modernism: { name: "Modernism", tags: ["International", "Vignelli"], query: "modernist+graphic", palette: ["#2B2D42", "#8D99AE", "#EDF2F4", "#EF233C", "#D90429"], opposite: "popart", palComment: "절제된 톤과 포인트 컬러의 사용으로 논리적이고 정돈된 신뢰감을 줍니다.", oppReason: "팝아트의 상업적 감성은 모더니즘의 순수주의와 상충합니다." },
+            popart: { name: "Pop Art", tags: ["Halftone", "Warhol", "Kitsch"], query: "popart", palette: ["#FF00FF", "#00FFFF", "#FFFF00", "#FF0000", "#0000FF"], opposite: "minimalism", palComment: "대중문화의 활기를 담은 형광톤과 원색 조합으로 시선을 즉각적으로 사로잡습니다.", oppReason: "최소한만 남기는 미니멀리즘은 맥시멀한 팝아트와 극단에 있습니다." },
+            brutalism: { name: "Brutalism", tags: ["Raw", "Typography", "Texture"], query: "brutalist+design", palette: ["#333333", "#CCCCCC", "#FF4500", "#000000", "#FFFFFF"], opposite: "artnouveau", palComment: "가공되지 않은 콘크리트 질감을 연상시키는 무채색과 날것의 오렌지로 강렬한 인상을 줍니다.", oppReason: "우아한 아르누보의 곡선미는 투박한 브루탈리즘과 상극입니다." },
+            vaporwave: { name: "Vaporwave", tags: ["Glitch", "Neon", "90s"], query: "vaporwave", palette: ["#FF71CE", "#01CDFE", "#05FFA1", "#B967FF", "#FFFB96"], opposite: "bauhaus", palComment: "디지털 노스탤지어를 자극하는 파스텔 네온 톤으로 몽환적인 분위기를 연출합니다.", oppReason: "명확한 기능을 중시하는 바우하우스와 달리 베이퍼웨이브는 모호한 감성을 자극합니다." },
+            swiss: { name: "Swiss Style", tags: ["Grid", "Helvetica", "Brockmann"], query: "swiss+style", palette: ["#000000", "#FFFFFF", "#E63946", "#CCCCCC", "#999999"], opposite: "dada", palComment: "가장 객관적이고 가독성이 높은 흑백 중심의 배색에 레드 포인트를 주어 질서를 강조합니다.", oppReason: "우연과 파격을 추구하는 다다이즘은 스위스 스타일의 질서정연함을 거부합니다." },
+            surrealism: { name: "Surrealism", tags: ["Dream", "Magritte", "Juxtaposition"], query: "surrealist", palette: ["#1A1A1A", "#E0C3FC", "#8ECCED", "#C1FF72", "#FF9100"], opposite: "modernism", palComment: "현실에서 보기 힘든 색다른 톤의 조합을 통해 기묘하고 신비로운 분위기를 자아냅니다.", oppReason: "현실적 논리를 따지는 모더니즘은 초현실주의의 꿈같은 무논리와 반대됩니다." },
+            artdeco: { name: "Art Deco", tags: ["Geometric", "Cassandre", "Luxe"], query: "art+deco", palette: ["#D4AF37", "#000000", "#004225", "#704214", "#FFFFFF"], opposite: "brutalism", palComment: "황금빛과 짙은 에메랄드, 블랙의 조화를 통해 고전적인 사치스러움을 표현합니다.", oppReason: "날것의 투박함을 드러내는 브루탈리즘은 아트데코의 정교함과 상극입니다." },
+            destijl: { name: "De Stijl", tags: ["Mondrian", "Primary", "Order"], query: "de+stijl", palette: ["#FF0000", "#0000FF", "#FFFF00", "#FFFFFF", "#000000"], opposite: "artnouveau", palComment: "절대적인 원색과 수직, 수평의 교차를 강조하여 우주적인 조화와 질서를 표현합니다.", oppReason: "유연한 식물적 형태를 지향하는 아르누보와 달리 데 스틸은 극단적인 직선을 추구합니다." },
+            y2k: { name: "Y2K", tags: ["Cyber", "Glossy", "Frutiger"], query: "y2k+design", palette: ["#A5EFFF", "#D2FF28", "#FF4FD8", "#0038FF", "#000000"], opposite: "baroque", palComment: "세기말의 낙관론을 담은 메탈릭한 광택과 고채도 컬러로 미래적 감성을 보여줍니다.", oppReason: "역사적 무게감을 가진 바로크는 Y2K의 가볍고 팝한 에너지와 대척점에 있습니다." },
+            minimalism: { name: "Minimalism", tags: ["Space", "Simple", "Essential"], query: "minimalism", palette: ["#F8F9FA", "#E9ECEF", "#DEE2E6", "#CED4DA", "#ADB5BD"], opposite: "memphis", palComment: "미세한 명도 차이의 그레이와 화이트를 통해 시각적 소음을 제거합니다.", oppReason: "다양한 패턴을 쏟아붓는 멤피스는 미니멀리즘의 정적을 깨뜨립니다." },
+            futurism: { name: "Futurism", tags: ["Motion", "Speed", "Dynamic"], query: "futurism+graphic", palette: ["#FF3131", "#1F1F1F", "#00D1FF", "#FFD700", "#FFFFFF"], opposite: "swiss", palComment: "속도감과 에너지를 상징하는 강렬한 레드와 블랙의 대비로 역동적인 힘을 표현합니다.", oppReason: "정적인 균형을 추구하는 스위스 스타일과 달리 미래주의는 파괴와 움직임을 지향합니다." },
+            glitch: { name: "Glitch Art", tags: ["RGB", "Noise", "Digital"], query: "glitch+art", palette: ["#000000", "#FF00FF", "#00FFFF", "#FFFF00", "#FFFFFF"], opposite: "modernism", palComment: "디지털 오류에서 발생한 RGB 분리 현상을 미학적으로 승화시킨 배색입니다.", oppReason: "완벽한 결과물을 추구하는 모더니즘은 글리치의 '실수'를 용납하지 않습니다." },
+            memphis: { name: "Memphis", tags: ["Sottsass", "Pattern", "80s"], query: "memphis+group", palette: ["#F9C74F", "#F94144", "#90BE6D", "#277DA1", "#F3722C"], opposite: "minimalism", palComment: "부정형 패턴과 예상치 못한 컬러 매칭으로 즐거움과 자유로움을 선사합니다.", oppReason: "진지하고 엄격한 미니멀리즘은 멤피스의 유희성과 반대됩니다." },
+            artnouveau: { name: "Art Nouveau", tags: ["Mucha", "Floral", "Organic"], query: "art+nouveau", palette: ["#717744", "#D7B56D", "#B38B6D", "#EAD8C0", "#556B2F"], opposite: "brutalism", palComment: "자연에서 추출한 빈티지한 어스 톤으로 서정적인 아름다움을 전달합니다.", oppReason: "산업적이고 차가운 브루탈리즘과 달리 아르누보는 자연의 따뜻함을 중시합니다." },
+            baroque: { name: "Baroque", tags: ["Ornate", "Gold", "Classic"], query: "baroque+design", palette: ["#4A0E0E", "#D4AF37", "#2F4F4F", "#704214", "#000000"], opposite: "bauhaus", palComment: "깊은 명암과 황금빛 포인트로 극적인 드라마와 권위적인 무게감을 선사합니다.", oppReason: "단순함을 최고의 선으로 보는 바우하우스에게 바로크는 과잉입니다." },
+            cyberpunk: { name: "Cyberpunk", tags: ["Neon", "Contrast", "Tech"], query: "cyberpunk", palette: ["#FF0055", "#00FF9F", "#0018F9", "#FFF01F", "#000000"], opposite: "minimalism", palComment: "어둠 속에서 빛나는 고휘도 네온 컬러를 통해 하이테크적인 무드를 형성합니다.", oppReason: "단순함의 미학을 가진 미니멀리즘과 달리 사이버펑크는 시각적 자극을 즐깁니다." },
+            neonoir: { name: "Neo-Noir", tags: ["Shadow", "Dramatic", "Mood"], query: "neo+noir", palette: ["#0D0D0D", "#1A1A1B", "#313133", "#4A4A4D", "#C40202"], opposite: "popart", palComment: "극단적인 로우키(Low-key) 톤과 절제된 딥 레드를 사용하여 미스터리한 서사를 구축합니다.", oppReason: "밝고 낙천적인 팝아트는 네오누아르의 침울한 분위기와 상극입니다." },
+            constructivism: { name: "Constructivism", tags: ["Agitprop", "Geometric", "Rodchenko"], query: "constructivism", palette: ["#B22222", "#000000", "#DCDCDC", "#FFD700", "#FFFFFF"], opposite: "surrealism", palComment: "선동적이고 힘 있는 레드와 기하학적 형태의 명확한 대비가 특징입니다.", oppReason: "명확한 목적을 가진 구성주의는 환상적인 초현실주의와 다릅니다." }
+        };
+
+        const questions = [
+            {
+                q: "프로젝트 시작 시, 나의 첫 행동은?", a: [
+                    { t: "철저한 그리드와 가이드라인 설계", s: { swiss: 10, bauhaus: 6, modernism: 4 } },
+                    { t: "강렬한 색감과 키치한 무드보드 제작", s: { popart: 10, y2k: 8, memphis: 6 } },
+                    { t: "규칙 없는 파격적인 레이아웃 시도", s: { dada: 10, glitch: 7, futurism: 5 } },
+                    { t: "묵직하고 투박한 재료의 질감 찾기", s: { brutalism: 10, constructivism: 8, neonoir: 5 } }
+                ]
+            },
+            {
+                q: "가장 신뢰하는 조형적 기반은?", a: [
+                    { t: "완벽한 비례의 직선과 기하학", s: { modernism: 10, destijl: 9, artdeco: 5 } },
+                    { t: "우아하고 생명력 넘치는 곡선", s: { artnouveau: 10, baroque: 7, surrealism: 4 } },
+                    { t: "기술적 긴장감이 느껴지는 네온 광선", s: { cyberpunk: 10, vaporwave: 8, glitch: 6 } },
+                    { t: "여백의 미를 살린 극도의 단순함", s: { minimalism: 10, swiss: 5, modernism: 3 } }
+                ]
+            },
+            {
+                q: "타이포그래피에서 가장 중요하게 보는 것은?", a: [
+                    { t: "가독성과 정보 전달의 논리", s: { swiss: 10, bauhaus: 7, minimalism: 5 } },
+                    { t: "이미지로서의 글자, 그 자체의 파격", s: { dada: 10, constructivism: 7, futurism: 5 } },
+                    { t: "디지털 노이즈와 왜곡의 미학", s: { glitch: 10, vaporwave: 7, cyberpunk: 5 } },
+                    { t: "화려한 장식과 고전적 서체", s: { baroque: 10, artdeco: 8, artnouveau: 6 } }
+                ]
+            },
+            {
+                q: "나에게 가장 큰 영감을 주는 풍경은?", a: [
+                    { t: "차가운 콘크리트와 거대한 구조물", s: { brutalism: 10, bauhaus: 6, constructivism: 5 } },
+                    { t: "과거의 노스탤지어와 미래가 섞인 거리", s: { vaporwave: 10, y2k: 8, popart: 5 } },
+                    { t: "꿈 속처럼 기묘하고 모호한 오브제", s: { surrealism: 10, dada: 6, neonoir: 4 } },
+                    { t: "화려한 밤의 도시와 사이버틱한 불빛", s: { cyberpunk: 10, futurism: 6, y2k: 4 } }
+                ]
+            },
+            {
+                q: "내가 받고 싶은 디자인 평가는?", a: [
+                    { t: "\"질서 정연하고 완벽한 논리를 가졌군요\"", s: { swiss: 10, bauhaus: 8, modernism: 5 } },
+                    { t: "\"기존의 모든 상식을 깨뜨리는 충격이에요\"", s: { dada: 10, glitch: 8, futurism: 6 } },
+                    { t: "\"트렌드를 이끄는 감각적인 스타일입니다\"", s: { popart: 10, memphis: 8, y2k: 7 } },
+                    { t: "\"본질적인 아름다움만 남았네요\"", s: { minimalism: 10, modernism: 5, artnouveau: 4 } }
+                ]
+            },
+            {
+                q: "작업할 때 가장 기분 좋은 순간은?", a: [
+                    { t: "모든 요소가 수치상으로 정렬될 때", s: { swiss: 10, bauhaus: 6, destijl: 8 } },
+                    { t: "예상치 못한 오류가 멋지게 승화될 때", s: { glitch: 10, dada: 7, surrealism: 5 } },
+                    { t: "유쾌한 패턴과 컬러가 조화를 이룰 때", s: { memphis: 10, popart: 8, y2k: 5 } },
+                    { t: "압도적인 무게감이 서사적으로 전달될 때", s: { baroque: 10, neonoir: 8, brutalism: 6 } }
+                ]
+            },
+            {
+                q: "나에게 '장식'이란 어떤 의미인가요?", a: [
+                    { t: "효율성을 방해하는 불필요한 요소", s: { minimalism: 10, modernism: 7, bauhaus: 5 } },
+                    { t: "작업물의 품격을 완성하는 필수 디테일", s: { artdeco: 10, baroque: 8, artnouveau: 7 } },
+                    { t: "철학적 메시지를 비트는 위트의 도구", s: { surrealism: 10, dada: 7, popart: 4 } },
+                    { t: "사회의 질서를 보여주는 상징적 도구", s: { constructivism: 10, swiss: 5, modernism: 3 } }
+                ]
+            },
+            {
+                q: "디자이너로서 시간 여행을 간다면?", a: [
+                    { t: "기능주의가 탄생한 근대 유럽", s: { bauhaus: 10, swiss: 8, modernism: 6 } },
+                    { t: "기술적 낙관주의가 넘치는 세기말", s: { y2k: 10, vaporwave: 8, futurism: 5 } },
+                    { t: "예술의 극치를 추구하던 고전 황금기", s: { baroque: 10, artdeco: 8, artnouveau: 7 } },
+                    { t: "체제 저항과 파격이 시작된 다다 시대", s: { dada: 10, constructivism: 8, brutalism: 5 } }
+                ]
+            },
+            {
+                q: "디자인의 궁극적인 존재 가치는?", a: [
+                    { t: "모두를 위한 보편적 질서의 확립", s: { modernism: 10, swiss: 7, bauhaus: 5 } },
+                    { t: "시각적 충격을 통한 인식의 변화", s: { dada: 10, futurism: 8, glitch: 6 } },
+                    { t: "일상에 유머와 활력을 주는 유희", s: { popart: 10, memphis: 9, y2k: 5 } },
+                    { t: "사회의 구조와 힘을 시각적으로 구현", s: { constructivism: 10, brutalism: 8, neonoir: 6 } }
+                ]
+            },
+            {
+                q: "나를 잘 표현하는 도구는?", a: [
+                    { t: "정교한 펜 도구", s: { swiss: 10, bauhaus: 7, modernism: 5 } },
+                    { t: "무작위성을 만드는 코드", s: { glitch: 8, cyberpunk: 6, vaporwave: 4 } },
+                    { t: "이미지를 섞는 콜라주", s: { dada: 10, surrealism: 7, popart: 4 } }
+                ]
+            }
+        ];
+
+        let currentIdx = 0, scores = {};
+        Object.keys(styles).forEach(k => scores[k] = 0);
+
+        function startQuiz() { document.getElementById('intro').style.display = 'none'; document.getElementById('quiz').style.display = 'block'; showNext(); }
+
+        function showNext() {
+            if (currentIdx >= questions.length) { showResult(); return; }
+            const q = questions[currentIdx];
+            document.getElementById('q-text').innerText = q.q;
+            const ansList = document.getElementById('ans-list');
+            ansList.innerHTML = "";
+            q.a.forEach(ans => {
+                const btn = document.createElement('button');
+                btn.className = 'ans-btn'; btn.innerText = ans.t;
+                btn.onclick = () => { for (let k in ans.s) scores[k] += ans.s[k]; currentIdx++; showNext(); };
+                ansList.appendChild(btn);
+            });
+            document.getElementById('bar').style.width = (currentIdx / questions.length * 100) + '%';
+        }
+
+        function showResult() {
+            document.getElementById('quiz').style.display = 'none';
+            document.getElementById('result').style.display = 'block';
+
+            const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+            const top1 = styles[sorted[0][0]];
+            const top2 = styles[sorted[1][0]];
+
+            const personaMap = { bauhaus: "Rational Architect", dada: "Visual Rebel", modernism: "Purity Strategist", popart: "Culture Curator", swiss: "Grid Perfectionist", y2k: "Cyber Visionary" };
+            document.getElementById('persona-name').innerText = personaMap[sorted[0][0]] || "Creative DNA";
+            document.getElementById('result-title').innerText = `${top1.name} X ${top2.name}`;
+            document.getElementById('result-desc').innerText = `당신은 ${top1.name}의 구조적 완성도와 ${top2.name}의 감각을 결합한 디자이너입니다.`;
+
+            new Chart(document.getElementById('radarChart'), {
+                type: 'radar',
+                data: {
+                    labels: Object.keys(scores).filter(k => scores[k] > 0).map(k => styles[k].name),
+                    datasets: [{ data: Object.values(scores).filter(v => v > 0), borderColor: '#ff00ff', backgroundColor: 'rgba(255, 0, 255, 0.05)', borderWidth: 2, pointRadius: 2 }]
+                },
+                options: { plugins: { legend: { display: false } }, scales: { r: { ticks: { display: false }, grid: { color: '#eee' } } } }
+            });
+
+            // [복구된 그리드 로직] - 핀터레스트 <a> 태그 완벽 복구
+            const grid = document.getElementById('result-grid');
+            grid.innerHTML = "";
+            [top1, top2, styles[sorted[2][0]], styles[sorted[3][0]]].forEach(s => {
+                const card = document.createElement('div');
+                card.className = 'style-card';
+                const tags = s.tags.map(t => `<a href="https://www.pinterest.co.kr/search/pins/?q=${encodeURIComponent(t)}" target="_blank" class="tag">#${t}</a>`).join('');
+                card.innerHTML = `
+                <a href="https://www.pinterest.co.kr/search/pins/?q=${encodeURIComponent(s.query)}" target="_blank" class="style-link">
+                    <span class="link-hint">관련 레퍼런스 참고하러 가기</span>
+                    <h3>${s.name} <span style="font-size:11px;">아카이브 보기 ↗</span></h3>
+                </a>
+                <div class="tag-group">${tags}</div>`;
+                grid.appendChild(card);
+            });
+
+            const oppKey = top1.opposite;
+            const oppStyle = styles[oppKey] || { name: "Experimental", oppReason: "새로운 시도를 통해 시야를 넓혀보세요." };
+            document.getElementById('opp-name').innerText = oppStyle.name;
+            document.getElementById('opp-comment').innerText = top1.oppReason || oppStyle.oppReason;
+
+            document.getElementById('palette-container').innerHTML = top1.palette.map(c => `<div><div class="color-swatch" style="background:${c}"></div><div class="color-hex">${c}</div></div>`).join('');
+            document.getElementById('palette-comment').innerText = top1.palComment || "이 팔레트는 해당 사조의 핵심 정서를 담고 있습니다.";
+        }
+
+        function showMoreInfo() {
+            document.getElementById('more-info').style.display = 'block';
+            document.getElementById('expand-btn').style.display = 'none';
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        // 📌 통합 캡처 로직 (링크는 유지하되 캡처는 선명하게)
+        function downloadCard() {
+            const captureArea = document.getElementById('capture-area');
+            const moreInfo = document.getElementById('more-info');
+
+            // 캡처 시점에만 강제 노출
+            const isAlreadyExpanded = (moreInfo.style.display === 'block');
+            moreInfo.style.display = 'block';
+
+            html2canvas(captureArea, {
+                scale: 2,
+                backgroundColor: '#ffffff',
+                useCORS: true,
+                onclone: (clonedDoc) => {
+                    clonedDoc.getElementById('more-info').style.display = 'block';
+                }
+            }).then(canvas => {
+                if (!isAlreadyExpanded) moreInfo.style.display = 'none';
+                const link = document.createElement('a');
+                link.href = canvas.toDataURL('image/png');
+                link.download = `Design_DNA_Archive.png`;
+                link.click();
+            });
+        }
+    </script>
+</body>
+
+</html>
